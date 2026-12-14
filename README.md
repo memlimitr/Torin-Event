@@ -5,19 +5,11 @@
 An event-driven system for collecting Telegram data, processing it
 asynchronously, and making it available for search and analytics.
 
-![ReactorService
-CI](https://github.com/remantadin/Torin/actions/workflows/reactor.yml/badge.svg)
-![GuiService
-CI](https://github.com/remantadin/Torin/actions/workflows/gui.yml/badge.svg)
-![ManagerService
-CI](https://github.com/remantadin/Torin/actions/workflows/manager.yml/badge.svg)
-![WriterService
-CI](https://github.com/remantadin/Torin/actions/workflows/writer.yml/badge.svg)
-![TelegramService
-CI](https://github.com/remantadin/Torin/actions/workflows/telegram.yml/badge.svg)
-:::
-
-------------------------------------------------------------------------
+![Reactor CI](https://github.com/memlimitr/Torin/actions/workflows/reactor.yml/badge.svg)
+![GUI CI](https://github.com/memlimitr/Torin/actions/workflows/gui.yml/badge.svg)
+![Manager CI](https://github.com/memlimitr/Torin/actions/workflows/manager.yml/badge.svg)
+![Writer CI](https://github.com/memlimitr/Torin/actions/workflows/writer.yml/badge.svg)
+![Telegram CI](https://github.com/memlimitr/Torin/actions/workflows/telegram.yml/badge.svg)
 
 ## Overview
 
