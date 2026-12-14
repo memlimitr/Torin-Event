@@ -5,7 +5,7 @@
 An event-driven system for collecting Telegram data, processing it
 asynchronously, and making it available for search and analytics.
 
-![Reactor CI](https://github.com/memlimitr/Torin-Event/actions/workflows/reactor.yml/badge.svg)
+![Reactor CD](https://github.com/memlimitr/Torin-Event/actions/workflows/reactor.yml/badge.svg)
 ![GUI CI](https://github.com/memlimitr/Torin-Event/actions/workflows/gui.yml/badge.svg)
 ![Manager CI](https://github.com/memlimitr/Torin-Event/actions/workflows/manager.yml/badge.svg)
 ![Writer CI](https://github.com/memlimitr/Torin-Event/actions/workflows/writer.yml/badge.svg)
@@ -38,11 +38,11 @@ observability.
 
 | Component | Responsibility |
 |---|---|
-| **Telegram Workers**      | Collect data from Telegram and publish events and payloads to Apache Kafka. Multiple worker instances operate independently. |
-| **Writer Workers**      | Consume messages from Kafka and persist collected data to PostgreSQL using batch processing. |
-| **Manager Service**      | Coordinates application components and manages system-level orchestration. |
-| **GUI Service**      | Provides a web interface for managing parsers, viewing logs, and monitoring system status. |
-| **Reactor Service**      | Provides a reactive HTTP API for application and analytical queries, integrating PostgreSQL, Elasticsearch, and Redis. |
+| **Telegram Workers** | Collect data from Telegram and publish events and payloads to Apache Kafka. Multiple worker instances operate independently. |
+| **Writer Workers** | Consume messages from Kafka and persist collected data to PostgreSQL using batch processing. |
+| **Manager Service** | Coordinates application components and manages system-level orchestration. |
+| **GUI Service** | Provides a web interface for managing parsers, viewing logs, and monitoring system status. |
+| **Reactor Service** | Provides a reactive HTTP API for application and analytical queries, integrating PostgreSQL, Elasticsearch, and Redis. |
 
 ### Infrastructure
 
