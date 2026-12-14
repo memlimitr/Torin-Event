@@ -331,6 +331,22 @@ docker compose -p torin -f docker-compose.infra.yml down
 
 > **Note:** Docker Compose volumes are preserved. To remove containers, networks, and volumes, use `docker compose down -v`.
 
+## Service Endpoints
+
+The platform exposes the following application endpoints:
+
+| Service | Port | Description |
+| --- | ---: | --- |
+| **GUI Service** | `5002` | Web interface for managing Telegram parsers, monitoring worker status, and viewing logs. |
+| **Reactor Service** | `5005` | Reactive REST API for accessing collected data and analytical functionality. |
+
+### Access
+
+- GUI: `http://localhost:5002`
+- Reactor API: `http://localhost:5005`
+
+> Actual accessibility depends on the Kubernetes Service configuration and the selected deployment environment.
+
 ## Project status
 
 Torin is an actively evolving pet project focused on practical
