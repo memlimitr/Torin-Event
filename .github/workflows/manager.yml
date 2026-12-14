@@ -1,4 +1,4 @@
-name: ManagerService CI
+name: Manager CI
 
 on:
   workflow_dispatch:

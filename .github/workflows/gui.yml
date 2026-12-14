@@ -1,4 +1,4 @@
-name: GUIService CI
+name: GUI CI
 
 on:
   workflow_dispatch:

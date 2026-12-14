@@ -1,4 +1,4 @@
-name: WriterService CI
+name: Writer CI
 
 on:
   workflow_dispatch:

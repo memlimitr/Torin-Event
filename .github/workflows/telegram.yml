@@ -1,5 +1,5 @@
 
-name: TelegramService CI
+name: Telegram CI
 
 on:
   workflow_dispatch:
