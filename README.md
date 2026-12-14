@@ -273,7 +273,7 @@ Make sure the following tools are installed:
 
 ```bash
 git clone https://github.com/remantadin/Torin.git
-cd Torin
+cd Torin-Event
 ```
 
 ### Configure environment
