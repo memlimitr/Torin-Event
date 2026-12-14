@@ -38,11 +38,11 @@ observability.
 
 | Component | Responsibility |
 |---|---|
-| **Telegram Workers**   | Collect data from Telegram and publish events and payloads to Apache Kafka. Multiple worker instances operate independently. |
-| **Writer Workers**   | Consume messages from Kafka and persist collected data to PostgreSQL using batch processing. |
-| **Manager Service**   | Coordinates application components and manages system-level orchestration. |
-| **GUI Service**   | Provides a web interface for managing parsers, viewing logs, and monitoring system status. |
-| **Reactor Service**   | Provides a reactive HTTP API for application and analytical queries, integrating PostgreSQL, Elasticsearch, and Redis. |
+| **Telegram Workers**      | Collect data from Telegram and publish events and payloads to Apache Kafka. Multiple worker instances operate independently. |
+| **Writer Workers**      | Consume messages from Kafka and persist collected data to PostgreSQL using batch processing. |
+| **Manager Service**      | Coordinates application components and manages system-level orchestration. |
+| **GUI Service**      | Provides a web interface for managing parsers, viewing logs, and monitoring system status. |
+| **Reactor Service**      | Provides a reactive HTTP API for application and analytical queries, integrating PostgreSQL, Elasticsearch, and Redis. |
 
 ### Infrastructure
 
