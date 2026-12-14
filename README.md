@@ -1,4 +1,3 @@
-::: {align="center"}
 # Torin
 
 **Distributed Telegram Data Collection & Analytics Platform**
@@ -45,72 +44,31 @@ observability.
 
 ### Core services
 
-  -----------------------------------------------------------------------
-  Component                           Responsibility
-  ----------------------------------- -----------------------------------
-  **Telegram Workers**                Collect data from Telegram and
-                                      publish payloads and events to
-                                      Kafka. Multiple worker instances
-                                      can run independently.
-
-  **Writer Workers**                  Consume messages from Kafka and
-                                      persist the resulting data to
-                                      PostgreSQL.
-
-  **Manager Service**                 Coordinates system components and
-                                      provides orchestration
-                                      functionality.
-
-  **GUI Service**                     Provides an interface for managing
-                                      parsers, viewing logs, and
-                                      monitoring system status.
-
-  **Reactor Service**                 Reactive HTTP API gateway for
-                                      application and analytical queries.
-                                      Uses PostgreSQL, Elasticsearch, and
-                                      Redis as data sources.
-  -----------------------------------------------------------------------
+| Component | Responsibility |
+|---|---|
+| **Telegram Workers** | Collect data from Telegram and publish events and payloads to Apache Kafka. Multiple worker instances operate independently. |
+| **Writer Workers** | Consume messages from Kafka and persist collected data to PostgreSQL using batch processing. |
+| **Manager Service** | Coordinates application components and manages system-level orchestration. |
+| **GUI Service** | Provides a web interface for managing parsers, viewing logs, and monitoring system status. |
+| **Reactor Service** | Provides a reactive HTTP API for application and analytical queries, integrating PostgreSQL, Elasticsearch, and Redis. |
 
 ### Infrastructure
 
-  -----------------------------------------------------------------------
-  Technology                          Purpose
-  ----------------------------------- -----------------------------------
-  **Apache Kafka**                    Event streaming and asynchronous
-                                      communication between services.
-
-  **PostgreSQL**                      Primary database and source of
-                                      truth.
-
-  **Debezium**                        Captures PostgreSQL changes through
-                                      Change Data Capture (CDC).
-
-  **Kafka Connect**                   Runs and manages CDC connectors.
-
-  **Logstash**                        Processes database change events
-                                      and updates Elasticsearch
-                                      documents.
-
-  **Elasticsearch**                   Search and analytical queries.
-
-  **Redis**                           In-memory storage and caching for
-                                      the API layer.
-
-  **Kubernetes**                      Deployment and orchestration of
-                                      application workloads.
-
-  **Prometheus**                      Metrics collection.
-
-  **Grafana**                         Metrics visualization and
-                                      dashboards.
-
-  **Loki**                            Centralized log aggregation.
-
-  **Tempo**                           Distributed tracing backend.
-
-  **OpenTelemetry**                   Instrumentation and telemetry
-                                      export across services.
-  -----------------------------------------------------------------------
+| Technology | Purpose |
+|---|---|
+| **Apache Kafka** | Event streaming and asynchronous communication between services. |
+| **PostgreSQL** | Primary relational database and source of truth. |
+| **Debezium** | Captures PostgreSQL changes through Change Data Capture (CDC). |
+| **Kafka Connect** | Runs and manages CDC connectors. |
+| **Logstash** | Processes database change events and updates Elasticsearch documents. |
+| **Elasticsearch** | Provides search and analytical capabilities. |
+| **Redis** | In-memory data store used for caching in the API layer. |
+| **Kubernetes** | Container orchestration and deployment of application workloads. |
+| **Prometheus** | Metrics collection and storage. |
+| **Grafana** | Metrics visualization and monitoring dashboards. |
+| **Loki** | Centralized log aggregation. |
+| **Tempo** | Distributed tracing backend. |
+| **OpenTelemetry** | Instrumentation and telemetry collection and export across services. |
 
 ## Event-driven data flow
 
@@ -184,9 +142,9 @@ The main data pipeline separates collection from persistence:
 -   **Separation of workloads:** PostgreSQL remains the source of truth,
     while Elasticsearch serves search and analytical use cases.
 
-## 📊 Current Operating Scale
+## Current Operating Scale
 
-The system currently operates with **189 concurrently running Telegram parsers** and a PostgreSQL storage capacity of **up to 6 TB**.
+The system currently operates with **189 concurrently running Telegram parsers** and a PostgreSQL storage capacity of **up to 7 TB**.
 
 | Metric | Current Value |
 | --- | ---: |
@@ -256,23 +214,16 @@ subject to topic partitioning and consumer-group constraints.
 
 ## Observability
 
-Torin uses an OpenTelemetry-based observability stack to collect
-telemetry from distributed services.
+Torin uses an OpenTelemetry-based observability stack to collect and
+analyze telemetry from distributed services.
 
-  -----------------------------------------------------------------------
-  Component                           Role
-  ----------------------------------- -----------------------------------
-  **OpenTelemetry**                   Application instrumentation and
-                                      telemetry export.
-
-  **Prometheus**                      Scrapes and stores metrics.
-
-  **Grafana**                         Dashboards and visualization.
-
-  **Loki**                            Centralized application logs.
-
-  **Tempo**                           Distributed traces.
-  -----------------------------------------------------------------------
+| Component | Role |
+|---|---|
+| **OpenTelemetry** | Application instrumentation and telemetry collection and export. |
+| **Prometheus** | Scrapes and stores application metrics. |
+| **Grafana** | Metrics visualization and monitoring dashboards. |
+| **Loki** | Centralized application log aggregation. |
+| **Tempo** | Distributed tracing backend for tracking requests across services. |
 
 The goal is to make it possible to investigate service health, resource
 usage, application behavior, and requests flowing across service
@@ -302,8 +253,8 @@ its own application code and build/deployment configuration.
 Torin/
 ├── services/
 │   ├── reactor/          # Reactive API and analytics layer
-│	├── gui/              # Interface for managing parsers
-│	├── managerservice/   # Orchestrator
+│   ├── gui/              # Interface for managing parsers
+│   ├── managerservice/   # Orchestrator
 │   ├── writerservice/    # Kafka consumers and PostgreSQL persistence
 │   └── telegramservice/  # Telegram data collection workers
 ├── k8s/                  # Kubernetes manifests and overlays
@@ -317,24 +268,23 @@ Torin/
 
 ### Prerequisites
 
-The exact requirements depend on which services you want to run. The
-main infrastructure components include:
+Make sure the following tools are installed:
 
--   Docker
--   Kubernetes cluster
--   kubectl
--   Kustomize
--   Java 21 for Java services
--   .NET SDK compatible with the Telegram service
+- Docker and Docker Compose
+- Kubernetes cluster
+- kubectl
+- Kustomize
+- Java 21 (for Java services)
+- .NET SDK (for Telegram Workers)
 
 ### Clone the repository
 
-``` bash
+```bash
 git clone https://github.com/remantadin/Torin.git
 cd Torin
 ```
 
-### Configure the environment Infrastructure
+### Configure environment
 
 Copy the environment variables template:
 
@@ -342,46 +292,52 @@ Copy the environment variables template:
 cp .example.env .env
 ```
 
-Then open `.env` and fill in the required values.
+Open `.env` and configure the required environment variables.
 
-> The application will not start correctly until all required environment variables are configured.
+> Make sure all required variables are configured before starting the infrastructure.
 
-### Start the infrastructure
+### Start infrastructure
 
-Start all infrastructure services required by the application:
+Start the infrastructure services using Docker Compose:
 
 ```bash
 docker compose -p torin -f docker-compose.infra.yml up -d --build
 ```
 
-### Deploy to Kubernetes
+### Deploy application
 
-Kubernetes manifests are maintained in the `k8s/` directory and organized into a base configuration and environment-specific overlays.
+Make sure your Kubernetes cluster is running and the correct context is selected.
 
-Deploy the application to the configured Kubernetes cluster:
+Deploy the application using Make:
 
 ```bash
 make install
 ```
 
-The command applies the Kubernetes manifests using the configured overlay.
+This command applies the Kubernetes manifests from the configured overlay in `k8s/`.
 
-> **Note:** Make sure your Kubernetes cluster is running, the required infrastructure services are available, and the target context and namespace are configured correctly before deployment.
+Check the deployment status:
+
+```bash
+kubectl get pods -n torin
+kubectl get services -n torin
+```
 
 ### Stop the system
 
-Remove the application resources from Kubernetes and stop the infrastructure containers:
+Remove the application resources from Kubernetes:
 
 ```bash
 make uninstall
-
-docker compose \
-  -p torin \
-  -f docker-compose.infra.yml \
-  down
 ```
 
-> **Note:** Docker Compose volumes are preserved. To remove them as well, use `docker compose down -v`.
+Stop the infrastructure services:
+
+```bash
+docker compose -p torin -f docker-compose.infra.yml down
+```
+
+> **Note:** Docker Compose volumes are preserved. To remove containers, networks, and volumes, use `docker compose down -v`.
 
 ## Project status
 
