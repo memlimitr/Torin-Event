@@ -5,22 +5,7 @@ resources:
   - ../../base
 
 secretGenerator:
-  - name: telegram-secret
+  - name: common-secret
     namespace: torin
     envs:
-      - .telegram.env
-      
-  - name: writer-secret
-    namespace: torin
-    envs:
-      - .writer.env
-      
-  - name: manager-secret
-    namespace: torin
-    envs:
-      - .manager.env
-  
-  - name: reactor-secret
-    namespace: torin
-    envs:
-      - .reactor.env
+      - .common-secret.env

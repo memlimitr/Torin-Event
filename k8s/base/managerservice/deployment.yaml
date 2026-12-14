@@ -61,13 +61,13 @@ spec:
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
-                  name: manager-secret
+                  name: common-secret
                   key: POSTGRES_USER
                     
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: manager-secret
+                  name: common-secret
                   key: POSTGRES_PASSWORD
 
           envFrom:

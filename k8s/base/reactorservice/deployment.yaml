@@ -61,19 +61,19 @@ spec:
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
-                  name: reactor-secret
+                  name: common-secret
                   key: POSTGRES_USER
                     
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: reactor-secret
+                  name: common-secret
                   key: POSTGRES_PASSWORD
                   
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: reactor-secret
+                  name: common-secret
                   key: REDIS_PASSWORD
 
           envFrom:
