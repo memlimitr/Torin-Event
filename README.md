@@ -272,7 +272,7 @@ Make sure the following tools are installed:
 ### Clone the repository
 
 ```bash
-git clone https://github.com/remantadin/Torin.git
+git clone https://github.com/memlimitr/Torin-Event.git
 cd Torin-Event
 ```
 
