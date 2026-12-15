@@ -153,14 +153,11 @@ public class MapperService {
         entity.setApiId(dto.getApiId());
         entity.setHash(dto.getHash());
         entity.setCategory(dto.getCategory());
-        entity.setActualState(dto.getActualState());
         entity.setCountGroup(dto.getCountGroup());
-        entity.setDesiredState(dto.getDesiredState());
         entity.setDirectoryForMedia(dto.getDirectoryForMedia());
         entity.setDirectoryForUserPhoto(dto.getDirectoryForUserPhoto());
         entity.setNameHandler(dto.getNameHandler());
         entity.setPhone(dto.getPhone());
-        entity.setUpdatedAt(Instant.now());
     }
 
     public Notification toEntity(NotificationsDto dto) {
