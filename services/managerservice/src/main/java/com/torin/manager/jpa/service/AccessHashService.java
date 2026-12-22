@@ -1,10 +1,9 @@
 package com.torin.manager.jpa.service;
 
-import java.util.Optional;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.torin.manager.common.exception.ResourceNotFoundException;
 import com.torin.manager.dto.AccessHashDto;
 import com.torin.manager.jpa.port.AccessHashPort;
 
@@ -27,7 +26,7 @@ public class AccessHashService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<AccessHashDto> findHashByIdGroup(Long idUser, Long idGroup) {
-        return accessHashPort.findByIdUserAndIdGroup(idUser, idGroup);
+    public AccessHashDto findHashByIdGroup(Long idUser, Long idGroup) {
+        return accessHashPort.findByIdUserAndIdGroup(idUser, idGroup).orElseThrow(() -> new ResourceNotFoundException("Access hash not found"));
     }
 }

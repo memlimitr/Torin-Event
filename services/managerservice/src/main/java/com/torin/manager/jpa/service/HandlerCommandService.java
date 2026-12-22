@@ -11,6 +11,7 @@ import com.fasterxml.uuid.Generators;
 import com.fasterxml.uuid.impl.TimeBasedEpochGenerator;
 import com.torin.manager.command.StartHandlerCommand;
 import com.torin.manager.command.StopHandlerCommand;
+import com.torin.manager.common.exception.OperationStateException;
 import com.torin.manager.common.exception.ResourceNotFoundException;
 import com.torin.manager.dto.AggregateType;
 import com.torin.manager.dto.EventType;
@@ -65,13 +66,13 @@ public class HandlerCommandService {
 
                 if (handler.getActualState() == HandlerActualState.RUNNING &&
                                 handler.getDesiredState() == HandlerDesiredState.RUNNING) {
-                        throw new IllegalStateException("Handler is already running");
+                        throw new OperationStateException("Handler is already running");
                 }
 
                 Optional<Operation> operation = operationPort.findActiveByHandlerId(handlerId);
 
                 if (operation.isPresent()) {
-                        throw new IllegalStateException("Handler has active operation: " + operation.get().getId());
+                        throw new OperationStateException("Handler has active operation: " + operation.get().getId());
                 }
 
                 return startLockedHandler(handler);
@@ -80,7 +81,7 @@ public class HandlerCommandService {
         private UUID startLockedHandler(Handler handler) {
                 Optional<Worker> worker = workerPort.acquireWorker();
                 if (worker.isEmpty()) {
-                        throw new IllegalStateException("No available worker");
+                        throw new OperationStateException("No available worker");
                 }
 
                 return createStart(handler, worker.get());
@@ -141,13 +142,13 @@ public class HandlerCommandService {
                 if (handler.getActualState() == HandlerActualState.STOPPED &&
                                 handler.getDesiredState() == HandlerDesiredState.STOPPED) {
 
-                        throw new IllegalStateException("Handler already stopped");
+                        throw new OperationStateException("Handler already stopped");
                 }
 
                 Optional<Operation> operation = operationPort.findActiveByHandlerId(handlerId);
 
                 if (operation.isPresent()) {
-                        throw new IllegalStateException("Handler has active operation: " + operation.get().getId());
+                        throw new OperationStateException("Handler has active operation: " + operation.get().getId());
                 }
                 return createStop(handler);
         }
@@ -160,7 +161,7 @@ public class HandlerCommandService {
                 Optional<Operation> operation = operationPort.findActiveByHandlerId(handlerId);
 
                 if (operation.isEmpty()) {
-                        throw new IllegalStateException("Handler not has active operation");
+                        throw new OperationStateException("Handler not has active operation");
                 }
 
                 return cancelOrStopExisting(handler, operation.get());
@@ -220,7 +221,7 @@ public class HandlerCommandService {
 
                         return operation.getId();
                 } else {
-                        throw new IllegalStateException(
+                        throw new OperationStateException(
                                         "Cannot stop handler "
                                                         + handler.getId()
                                                         + " because operation "

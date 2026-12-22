@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -28,10 +27,9 @@ public class WordGroupAllController {
     private WordGroupAllService wordGroupAllService;
 
     @GetMapping("/by-id-group/{idGroup}")
-    public ResponseEntity<WordGroupAllDto> getWordGroupAllByIdGroup(
+    public WordGroupAllDto getWordGroupAllByIdGroup(
             @PathVariable Long idGroup) {
-        return wordGroupAllService.findByIdGroup(idGroup).map(x -> ResponseEntity.ok(x))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        return wordGroupAllService.findByIdGroup(idGroup);
     }
 
     @GetMapping("/batch")
@@ -43,19 +41,17 @@ public class WordGroupAllController {
     }
 
     @GetMapping("/by-id-group/{idGroup}/by-handlers-id/{handlersId}")
-    public ResponseEntity<WordGroupAllDto> getWordGroupAllByIdGroupAndHandlersId(
+    public WordGroupAllDto getWordGroupAllByIdGroupAndHandlersId(
             @PathVariable Long idGroup,
             @PathVariable Long handlersId) {
-        return wordGroupAllService.findByIdGroupAndHandlersId(idGroup, handlersId).map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        return wordGroupAllService.findByIdGroupAndHandlersId(idGroup, handlersId);
     }
 
     @GetMapping("/by-hash/{hashGroup}/by-handlers-id/{handlersId}")
-    public ResponseEntity<WordGroupAllDto> getWordGroupAllByHashGroupAndHandlersId(
+    public WordGroupAllDto getWordGroupAllByHashGroupAndHandlersId(
             @PathVariable String hashGroup,
             @PathVariable Long handlersId) {
-        return wordGroupAllService.findByHashGroupAndHandlersId(hashGroup, handlersId).map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        return wordGroupAllService.findByHashGroupAndHandlersId(hashGroup, handlersId);
     }
 
     @DeleteMapping("/{id}")
@@ -65,26 +61,22 @@ public class WordGroupAllController {
     }
 
     @PostMapping
-    public ResponseEntity<WordGroupAllDto> postWordGroupAll(@RequestBody WordGroupAllDto wordGroupAllDto) {
-        WordGroupAllDto result = wordGroupAllService.addWordGroupAll(wordGroupAllDto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(result);
+    @ResponseStatus(HttpStatus.CREATED)
+    public WordGroupAllDto postWordGroupAll(@RequestBody WordGroupAllDto wordGroupAllDto) {
+        return wordGroupAllService.addWordGroupAll(wordGroupAllDto);
     }
 
     @PostMapping("/prehandle-new-chat")
-    public ResponseEntity<WordGroupAllDto> postWordGroupAllPrehandleNewChat(
+    @ResponseStatus(HttpStatus.CREATED)
+    public WordGroupAllDto postWordGroupAllPrehandleNewChat(
             @RequestBody WordGroupAllDto wordGroupAllDto) {
-                WordGroupAllDto result = wordGroupAllService.addWordGroupAllNew(wordGroupAllDto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(result);
+        return wordGroupAllService.addWordGroupAllNew(wordGroupAllDto);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<WordGroupAllDto> putWordGroupAll(@PathVariable Long id,
+    public WordGroupAllDto putWordGroupAll(@PathVariable Long id,
             @RequestBody WordGroupAllDto wordGroupAllDto) {
-        if (!wordGroupAllDto.getId().equals(id)) {
-            return ResponseEntity.badRequest().build();
-        }
-        WordGroupAllDto result = wordGroupAllService.updateWordGroupAll(id, wordGroupAllDto);
-        return ResponseEntity.ok(result);
+        return wordGroupAllService.updateWordGroupAll(id, wordGroupAllDto);
     }
 
     @PatchMapping("/{id}/last-handle")

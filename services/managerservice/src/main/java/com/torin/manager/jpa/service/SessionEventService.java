@@ -3,6 +3,7 @@ package com.torin.manager.jpa.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.torin.manager.common.exception.InvalidRequestException;
 import com.torin.manager.common.exception.ResourceNotFoundException;
 import com.torin.manager.dto.AggregateType;
 import com.torin.manager.dto.EventType;
@@ -87,7 +88,7 @@ public class SessionEventService {
         @Transactional
         public void handleSessionQRCode(SessionEvent event) {
                 if (event.stage() == null) {
-                        throw new IllegalArgumentException("Stage in event is must not null");
+                        throw new InvalidRequestException("Stage in event is must not null");
                 }
                 Operation operation = operationPort.findByIdForUpdate(event.operationId()).orElseThrow(
                                 () -> new ResourceNotFoundException(

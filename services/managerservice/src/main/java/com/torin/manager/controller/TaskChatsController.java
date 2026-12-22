@@ -2,7 +2,6 @@ package com.torin.manager.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,9 +23,8 @@ public class TaskChatsController {
     private TaskChatsService taskChatsService;
 
     @GetMapping("/{idChat}")
-    public ResponseEntity<TaskChatDto> getTaskChatsByIdChat(@PathVariable Long idChat) {
-        return taskChatsService.findByIdChat(idChat).map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    public TaskChatDto getTaskChatsByIdChat(@PathVariable Long idChat) {
+        return taskChatsService.findByIdChat(idChat);
     }
 
     @PostMapping
@@ -36,12 +34,8 @@ public class TaskChatsController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TaskChatDto> putTaskChats(@PathVariable Long id, @RequestBody TaskChatDto taskChatDto) {
-        if (!taskChatDto.getId().equals(id)) {
-            return ResponseEntity.badRequest().build();
-        }
-        TaskChatDto result = taskChatsService.updateTaskChats(id, taskChatDto);
-        return ResponseEntity.ok(result);
+    public TaskChatDto putTaskChats(@PathVariable Long id, @RequestBody TaskChatDto taskChatDto) {
+        return taskChatsService.updateTaskChats(id, taskChatDto);
     }
 
     @PatchMapping("/{idChat}/date-parse-user")

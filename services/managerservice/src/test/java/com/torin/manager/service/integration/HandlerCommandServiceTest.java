@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.uuid.Generators;
 import com.fasterxml.uuid.impl.TimeBasedEpochGenerator;
+import com.torin.manager.common.exception.OperationStateException;
 import com.torin.manager.dto.HandlerActualState;
 import com.torin.manager.dto.HandlerDesiredState;
 import com.torin.manager.dto.OperationStatus;
@@ -62,7 +63,7 @@ public class HandlerCommandServiceTest extends AbstractPostgresIT {
     EntityManager entityManager;
 
     TimeBasedEpochGenerator UUIDv7 = Generators.timeBasedEpochGenerator();
-    
+
     @Test
     @Transactional
     void shouldStartHandler() {
@@ -148,7 +149,7 @@ public class HandlerCommandServiceTest extends AbstractPostgresIT {
         entityManager.clear();
 
         if (addActiveOperation) {
-            IllegalStateException ex = assertThrows(IllegalStateException.class,
+            OperationStateException ex = assertThrows(OperationStateException.class,
                     () -> handlerCommandService.stop(handler.getId()));
             assertThat(ex.getMessage()).contains("Handler has active operation");
         } else {
@@ -188,7 +189,7 @@ public class HandlerCommandServiceTest extends AbstractPostgresIT {
         handler.setDesiredState(HandlerDesiredState.RUNNING);
         handlerRepository.save(handler);
 
-        IllegalStateException exception = assertThrows(IllegalStateException.class,
+        OperationStateException exception = assertThrows(OperationStateException.class,
                 () -> handlerCommandService.start(handler.getId()));
 
         assertThat(exception.getMessage()).isEqualTo("Handler is already running");
@@ -226,7 +227,7 @@ public class HandlerCommandServiceTest extends AbstractPostgresIT {
         operation.setDeadlineAt(Instant.EPOCH);
         operationRepository.save(operation);
 
-        IllegalStateException exception = assertThrows(IllegalStateException.class,
+        OperationStateException exception = assertThrows(OperationStateException.class,
                 () -> handlerCommandService.start(handler.getId()));
 
         assertThat(exception.getMessage()).isEqualTo("Handler has active operation: " + operation.getId());
@@ -249,7 +250,7 @@ public class HandlerCommandServiceTest extends AbstractPostgresIT {
         handler.setDesiredState(HandlerDesiredState.STOPPED);
         handlerRepository.save(handler);
 
-        IllegalStateException exception = assertThrows(IllegalStateException.class,
+        OperationStateException exception = assertThrows(OperationStateException.class,
                 () -> handlerCommandService.start(handler.getId()));
 
         assertThat(exception.getMessage()).isEqualTo("No available worker");

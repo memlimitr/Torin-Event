@@ -1,12 +1,13 @@
 package com.torin.manager.controller;
 
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.torin.manager.dto.AccessHashDto;
@@ -27,12 +28,13 @@ public class AccessHashController {
     }
 
     @DeleteMapping
-    public int delete(@RequestParam Long idUser, @RequestParam Long idGroup) {
-        return accessHashService.deleteByIdGroup(idUser, idGroup);
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@RequestParam Long idUser, @RequestParam Long idGroup) {
+        accessHashService.deleteByIdGroup(idUser, idGroup);
     }
 
     @GetMapping
-    public ResponseEntity<AccessHashDto> getAccessHash(@RequestParam Long idUser, @RequestParam Long idGroup) {
-        return accessHashService.findHashByIdGroup(idUser, idGroup).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    public AccessHashDto getAccessHash(@RequestParam Long idUser, @RequestParam Long idGroup) {
+        return accessHashService.findHashByIdGroup(idUser, idGroup);
     }
 }
