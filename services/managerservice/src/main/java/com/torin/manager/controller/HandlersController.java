@@ -1,11 +1,9 @@
 package com.torin.manager.controller;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,21 +33,15 @@ public class HandlersController {
     }
 
     @PostMapping("/{id}/start")
-    public ResponseEntity<UUID> start(@PathVariable Long id) {
-        UUID operationId = handlerCommandService.start(id);
-
-        return ResponseEntity
-                .status(HttpStatus.ACCEPTED)
-                .body(operationId);
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public UUID start(@PathVariable Long id) {
+        return handlerCommandService.start(id);
     }
 
     @PostMapping("/{id}/stop")
-    public ResponseEntity<UUID> stop(@PathVariable Long id) {
-        UUID operationId = handlerCommandService.stop(id);
-
-        return ResponseEntity
-                .status(HttpStatus.ACCEPTED)
-                .body(operationId);
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public UUID stop(@PathVariable Long id) {
+        return handlerCommandService.stop(id);
     }
 
     @GetMapping("/all-with-routing")
@@ -84,12 +76,8 @@ public class HandlersController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<HandlerDto> putHandlers(@PathVariable Long id,
+    public HandlerDto putHandlers(@PathVariable Long id,
             @RequestBody HandlerDto handlerDto) {
-        if (!Objects.equals(handlerDto.getId(), id)) {
-            return ResponseEntity.badRequest().build();
-        }
-        HandlerDto result = handlerService.updateHandler(id, handlerDto);
-        return ResponseEntity.ok(result);
+        return handlerService.updateHandler(id, handlerDto);
     }
 }

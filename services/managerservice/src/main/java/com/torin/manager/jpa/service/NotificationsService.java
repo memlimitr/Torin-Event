@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.torin.manager.common.exception.InvalidRequestException;
 import com.torin.manager.dto.EventType;
 import com.torin.manager.dto.NotificationsDto;
 import com.torin.manager.jpa.entity.Notification;
@@ -45,7 +46,7 @@ public class NotificationsService {
                 notif.setMessage("Handler failed: " + id);
                 notif.setType("error");
             }
-            default -> throw new IllegalArgumentException("Unsupported notifications type: " + type);
+            default -> throw new InvalidRequestException("Unsupported notifications type: " + type);
         }
         notificationsPort.persist(notif);
         return mapperService.toDto(notif);

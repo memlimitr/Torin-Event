@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.torin.manager.command.StartHandlerCommand;
 import com.torin.manager.command.StopHandlerCommand;
 import com.torin.manager.command.StopSessionCommand;
+import com.torin.manager.common.exception.ResourceNotFoundException;
 import com.torin.manager.dto.AggregateType;
 import com.torin.manager.dto.EventType;
 import com.torin.manager.dto.HandlerActualState;
@@ -74,8 +75,9 @@ public class OperationService {
         }
 
         @Transactional(readOnly = true)
-        public Optional<OperationSessionDTO> findActiveSessionStage() {
-                return operationPort.findActiveSession().map(this::toOperationSessionDTO);
+        public OperationSessionDTO findActiveSessionStage() {
+                return operationPort.findActiveSession().map(this::toOperationSessionDTO)
+                                .orElseThrow(() -> new ResourceNotFoundException("Active session not found"));
         }
 
         private void timeoutCancelling(Operation operation) {
@@ -167,8 +169,7 @@ public class OperationService {
 
                         outboxPort.persist(outbox);
                         outboxPort.persist(uiEvent);
-                }
-                else if (operation.getType() == OperationType.STOP_HANDLER) {
+                } else if (operation.getType() == OperationType.STOP_HANDLER) {
                         handler.setDesiredState(HandlerDesiredState.RUNNING);
 
                         handler.setActualState(HandlerActualState.STARTING);

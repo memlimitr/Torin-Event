@@ -1,7 +1,6 @@
 package com.torin.manager.jpa.service;
 
 import java.time.Instant;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -12,6 +11,8 @@ import com.fasterxml.uuid.impl.TimeBasedEpochGenerator;
 import com.torin.manager.command.ResponseSessionCommand;
 import com.torin.manager.command.StartSessionCommand;
 import com.torin.manager.command.StopSessionCommand;
+import com.torin.manager.common.exception.OperationStateException;
+import com.torin.manager.common.exception.ResourceNotFoundException;
 import com.torin.manager.dto.AggregateType;
 import com.torin.manager.dto.EventType;
 import com.torin.manager.dto.OperationStatus;
@@ -53,15 +54,15 @@ public class SessionCommandService {
 
         @Transactional
         public UUID start(SessionModalDTO session) {
-                Optional<Operation> operationOp = operationPort.findActiveSession();
-                if (operationOp.isPresent()) {
-                        throw new IllegalStateException("An active operation is in progress, operationId: "
-                                        + operationOp.get().getId());
-                } else {
-                        Worker worker = workerPort.acquireWorker()
-                                        .orElseThrow(() -> new IllegalStateException("No available worker"));
-                        return createStart(worker, session);
-                }
+                operationPort.findActiveSession()
+                                .ifPresent(operation -> {
+                                        throw new OperationStateException(
+                                                        "An active operation is in progress, operationId: "
+                                                                        + operation.getId());
+                                });
+                Worker worker = workerPort.acquireWorker()
+                                .orElseThrow(() -> new OperationStateException("No available worker"));
+                return createStart(worker, session);
         }
 
         private UUID createStart(Worker worker, SessionModalDTO session) {
@@ -102,12 +103,10 @@ public class SessionCommandService {
         }
 
         @Transactional
-        public Optional<UUID> stop() {
-                Optional<Operation> operationOp = operationPort.findActiveSession();
-                if (operationOp.isPresent()) {
-                        return Optional.of(cancelOrStopExisting(operationOp.get()));
-                }
-                return Optional.empty();
+        public UUID stop() {
+                Operation operation = operationPort.findActiveSession()
+                                .orElseThrow(() -> new ResourceNotFoundException("Active session not found"));
+                return cancelOrStopExisting(operation);
         }
 
         private UUID cancelOrStopExisting(Operation operation) {
@@ -161,7 +160,7 @@ public class SessionCommandService {
                                 AggregateType.session,
                                 operation.getWorkerId(),
                                 command);
-                
+
                 outboxPort.persist(outbox);
         }
 }

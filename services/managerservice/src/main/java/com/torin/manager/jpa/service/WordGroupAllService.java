@@ -8,6 +8,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.torin.manager.common.exception.InvalidRequestException;
 import com.torin.manager.common.exception.ResourceNotFoundException;
 import com.torin.manager.dto.WordGroupAllDto;
 import com.torin.manager.jpa.entity.WordGroupAll;
@@ -31,9 +32,10 @@ public class WordGroupAllService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<WordGroupAllDto> findByIdGroup(Long idGroup) {
+    public WordGroupAllDto findByIdGroup(Long idGroup) {
         return wordGroupAllPort.findByIdGroup(idGroup)
-                .map(wordGr -> mapperService.toDto(wordGr));
+                .map(wordGr -> mapperService.toDto(wordGr))
+                .orElseThrow(() -> new ResourceNotFoundException("Group not found with id: " + idGroup));
     }
 
     @Transactional(readOnly = true)
@@ -44,9 +46,10 @@ public class WordGroupAllService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<WordGroupAllDto> findByIdGroupAndHandlersId(Long idGroup, Long handlersId) {
+    public WordGroupAllDto findByIdGroupAndHandlersId(Long idGroup, Long handlersId) {
         return wordGroupAllPort.findOneByIdGroupAndHandlersId(idGroup, handlersId)
-                .map(wordGr -> mapperService.toDto(wordGr));
+                .map(wordGr -> mapperService.toDto(wordGr)).orElseThrow(() -> new ResourceNotFoundException(
+                        "Group not found with id: " + idGroup + " and handlersId: " + handlersId));
     }
 
     @Transactional(readOnly = true)
@@ -55,15 +58,16 @@ public class WordGroupAllService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<WordGroupAllDto> findByHashGroupAndHandlersId(String hashGroup, Long handlersId) {
+    public WordGroupAllDto findByHashGroupAndHandlersId(String hashGroup, Long handlersId) {
         return wordGroupAllPort.findOneByHashGroupAndHandlersId(hashGroup, handlersId)
-                .map(wordGr -> mapperService.toDto(wordGr));
+                .map(wordGr -> mapperService.toDto(wordGr)).orElseThrow(() -> new ResourceNotFoundException(
+                        "Group not found with hash: " + hashGroup + " and handlersId: " + handlersId));
     }
 
     @Transactional
     public WordGroupAllDto addWordGroupAll(WordGroupAllDto wordGroupAllDto) {
         if (wordGroupAllDto.getId() != null) {
-            throw new IllegalArgumentException("ID must be null for new entity");
+            throw new InvalidRequestException("ID must be null for new entity");
         }
         WordGroupAll wordGroupAll = mapperService.toNewEntity(wordGroupAllDto);
         wordGroupAllPort.persist(wordGroupAll);
@@ -75,14 +79,14 @@ public class WordGroupAllService {
     @Transactional
     public WordGroupAllDto addWordGroupAllNew(WordGroupAllDto wordGroupAllDto) {
         if (wordGroupAllDto.getId() != null) {
-            throw new IllegalArgumentException("ID must be null for new entity");
+            throw new InvalidRequestException("ID must be null for new entity");
         }
         if (wordGroupAllDto.getIdGroup() != null) {
-            throw new IllegalArgumentException("idGroup must be null for new entity");
+            throw new InvalidRequestException("idGroup must be null for new entity");
         }
         if ((wordGroupAllDto.getFindGroup() == null || wordGroupAllDto.getFindGroup().equals("")) &&
                 (wordGroupAllDto.getHashGroup() == null || wordGroupAllDto.getHashGroup().equals(""))) {
-            throw new IllegalArgumentException("FindGroup or HashGroup must be null for new entity");
+            throw new InvalidRequestException("FindGroup or HashGroup must be null for new entity");
         }
         Long handlersId = handlerService.findIdByMinCountGroupParseGroup();
         WordGroupAll wordGroupAll = mapperService.toNewEntity(wordGroupAllDto);
@@ -94,7 +98,7 @@ public class WordGroupAllService {
     @Transactional
     public WordGroupAllDto updateWordGroupAll(Long id, WordGroupAllDto wordGroupAllDto) {
         if (!Objects.equals(id, wordGroupAllDto.getId())) {
-            throw new IllegalArgumentException("Id mismatch");
+            throw new InvalidRequestException("Id mismatch");
         }
         WordGroupAll wordGroupAll = wordGroupAllPort.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("WordGroupAll not exists id: " + id));
@@ -109,7 +113,7 @@ public class WordGroupAllService {
     @Transactional
     public void updateWGAHandlersIdAndTotalSRAndTotalDP(Long id, WordGroupAllDto wordGroupAllDto) {
         if (!Objects.equals(id, wordGroupAllDto.getId())) {
-            throw new IllegalArgumentException("Id mismatch");
+            throw new InvalidRequestException("Id mismatch");
         }
         WordGroupAll wordGroupAll = wordGroupAllPort.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("WordGroupAll not exists id: " + id));
@@ -121,15 +125,15 @@ public class WordGroupAllService {
         recalculateHandlerCountGroup(oldHandlersId, newHandlersId);
     }
 
-    @Transactional 
+    @Transactional
     public boolean updateWGALastHandle(Long id, Instant lastHandle) {
         if (lastHandle == null) {
-            throw new IllegalArgumentException("LastHandle not must be is null");
+            throw new InvalidRequestException("LastHandle not must be is null");
         }
         return wordGroupAllPort.updateLastHandle(lastHandle, id) > 0;
     }
 
-    @Transactional 
+    @Transactional
     public void deleteById(Long id) {
         wordGroupAllPort.deleteById(id);
     }

@@ -1,10 +1,9 @@
 package com.torin.manager.jpa.service;
 
-import java.util.NoSuchElementException;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.torin.manager.common.exception.ResourceNotFoundException;
 import com.torin.manager.dto.AggregateType;
 import com.torin.manager.dto.EventType;
 import com.torin.manager.dto.HandlerActualState;
@@ -44,9 +43,9 @@ public class HandlerEventService {
         @Transactional
         public void handleStarted(HandlerStartedEvent event) {
                 Operation operation = operationPort.findByIdForUpdate(event.operationId()).orElseThrow(
-                                () -> new NoSuchElementException("Operation not found: " + event.operationId()));
+                                () -> new ResourceNotFoundException("Operation not found: " + event.operationId()));
                 HandlerRouting handlerRouting = handlerRoutingPort.findByHandlerId(event.handlerId()).orElseThrow(
-                                () -> new NoSuchElementException("HandlerRouting not found: " + event.handlerId()));
+                                () -> new ResourceNotFoundException("HandlerRouting not found: " + event.handlerId()));
                 if (!handlerRouting.getWorker().getWorkerId().equals(event.workerId())) {
                         return;
                 }
@@ -66,9 +65,9 @@ public class HandlerEventService {
         @Transactional
         public void handleStopped(HandlerStoppedEvent event) {
                 Operation operation = operationPort.findByIdForUpdate(event.operationId()).orElseThrow(
-                                () -> new NoSuchElementException("Operation not found: " + event.operationId()));
+                                () -> new ResourceNotFoundException("Operation not found: " + event.operationId()));
                 HandlerRouting handlerRouting = handlerRoutingPort.findByHandlerId(event.handlerId()).orElseThrow(
-                                () -> new NoSuchElementException("HandlerRouting not found: " + event.handlerId()));
+                                () -> new ResourceNotFoundException("HandlerRouting not found: " + event.handlerId()));
                 if (!handlerRouting.getWorker().getWorkerId().equals(event.workerId())) {
                         return;
                 }
@@ -90,9 +89,9 @@ public class HandlerEventService {
         @Transactional
         public void handleFailed(HandlerFailedEvent event) {
                 Operation operation = operationPort.findByIdForUpdate(event.operationId()).orElseThrow(
-                                () -> new NoSuchElementException("Operation not found: " + event.operationId()));
+                                () -> new ResourceNotFoundException("Operation not found: " + event.operationId()));
                 HandlerRouting handlerRouting = handlerRoutingPort.findByHandlerId(event.handlerId()).orElseThrow(
-                                () -> new NoSuchElementException("HandlerRouting not found: " + event.handlerId()));
+                                () -> new ResourceNotFoundException("HandlerRouting not found: " + event.handlerId()));
                 if (!handlerRouting.getWorker().getWorkerId().equals(event.workerId())) {
                         return;
                 }

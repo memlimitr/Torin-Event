@@ -2,11 +2,11 @@ package com.torin.manager.jpa.service;
 
 import java.time.Instant;
 import java.util.Objects;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.torin.manager.common.exception.InvalidRequestException;
 import com.torin.manager.common.exception.ResourceNotFoundException;
 import com.torin.manager.dto.TaskChatDto;
 import com.torin.manager.jpa.entity.TaskChat;
@@ -36,14 +36,15 @@ public class TaskChatsService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<TaskChatDto> findByIdChat(Long idChat) {
-        return taskChatPort.findByIdChat(idChat).map(mapperService::toDto);
+    public TaskChatDto findByIdChat(Long idChat) {
+        return taskChatPort.findByIdChat(idChat).map(mapperService::toDto)
+                .orElseThrow(() -> new ResourceNotFoundException("TaskChat not found"));
     }
 
     @Transactional
     public TaskChatDto updateTaskChats(Long id, TaskChatDto taskChatDto) {
         if (!Objects.equals(taskChatDto.getId(), id)) {
-            throw new IllegalArgumentException("ID mismatch");
+            throw new InvalidRequestException("ID mismatch");
         }
         TaskChat taskChat = taskChatPort.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("TaskChat not found with id: " + id));
@@ -54,7 +55,7 @@ public class TaskChatsService {
     @Transactional
     public int updateTaskChatsDateParse(Long idChat, Instant dateParseUser) {
         if (dateParseUser == null) {
-            throw new IllegalArgumentException("ParseUserDate not must be is null");
+            throw new InvalidRequestException("ParseUserDate not must be is null");
         }
         return taskChatPort.updateLastParseUser(idChat, dateParseUser);
     }
@@ -62,7 +63,7 @@ public class TaskChatsService {
     @Transactional
     public TaskChatDto addTaskChats(TaskChatDto taskChatDto) {
         if (taskChatDto.getId() != null) {
-            throw new IllegalArgumentException("ID must be null for new entity");
+            throw new InvalidRequestException("ID must be null for new entity");
         }
         TaskChat entity = mapperService.toNewEntity(taskChatDto);
         taskChatPort.persist(entity);

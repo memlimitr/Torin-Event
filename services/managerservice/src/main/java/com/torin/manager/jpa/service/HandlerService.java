@@ -6,6 +6,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.torin.manager.common.exception.InvalidRequestException;
 import com.torin.manager.common.exception.ResourceNotFoundException;
 import com.torin.manager.dto.HandlerActualState;
 import com.torin.manager.dto.HandlerCategory;
@@ -51,7 +52,7 @@ public class HandlerService {
     @Transactional
     public HandlerDto addHandler(HandlerDto handlerDto) {
         if (handlerDto.getId() != null) {
-            throw new IllegalArgumentException("ID must be null for new entity");
+            throw new InvalidRequestException("ID must be null for new entity");
         }
         Handler handler = mapperService.toEntity(handlerDto);
         handlerPort.persist(handler);
@@ -73,7 +74,7 @@ public class HandlerService {
     @Transactional
     public HandlerDto updateHandler(Long id, HandlerDto handlerDto) {
         if (!Objects.equals(handlerDto.getId(), id)) {
-            throw new IllegalArgumentException("ID mismatch");
+            throw new InvalidRequestException("ID mismatch");
         }
         Handler handler = handlerPort.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Handler not found with id: " + id));
