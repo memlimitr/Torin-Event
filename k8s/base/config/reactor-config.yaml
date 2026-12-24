@@ -5,6 +5,9 @@ metadata:
   namespace: torin
 data:
   REACTOR_PORT: "5005"
+  
+  API_DOCS_ENABLED: "false"
+  SWAGGER_UI_ENABLED: "true"
 
   MANAGER_HOST: "manager"
   MANAGER_PORT: "5001"
