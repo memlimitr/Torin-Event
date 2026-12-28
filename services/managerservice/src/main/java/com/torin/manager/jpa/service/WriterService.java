@@ -5,10 +5,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.torin.manager.dto.AggregateType;
 import com.torin.manager.dto.EventType;
 import com.torin.manager.dto.NotificationsDto;
 import com.torin.manager.dto.WriterDto;
@@ -17,9 +17,7 @@ import com.torin.manager.event.UiEvent;
 import com.torin.manager.event.WriterHeartbeatEvent;
 import com.torin.manager.event.data.WriterData;
 import com.torin.manager.jpa.common.UiEventPublisher;
-import com.torin.manager.jpa.entity.OutboxMessage;
 import com.torin.manager.jpa.entity.Writer;
-import com.torin.manager.jpa.port.OutboxPort;
 import com.torin.manager.jpa.port.WriterPort;
 
 import tools.jackson.databind.JsonNode;
@@ -28,18 +26,19 @@ import tools.jackson.databind.JsonNode;
 public class WriterService {
     private static final Duration WRITER_TIMEOUT = Duration.ofSeconds(60);
     private final WriterPort writerPort;
-    private final OutboxFactory outboxFactory;
+    private final UIEventFactory uiEventFactory;
+    private final ApplicationEventPublisher publisher;
     private final UiEventPublisher uiEventPublisher;
-    private final OutboxPort outboxPort;
     private final NotificationsService notificationsService;
 
-    public WriterService(WriterPort writerPort, OutboxFactory outboxFactory,
-            UiEventPublisher uiEventPublisher, OutboxPort outboxPort, NotificationsService notificationsService) {
+    public WriterService(WriterPort writerPort, UIEventFactory uiEventFactory, ApplicationEventPublisher publisher,
+            NotificationsService notificationsService,
+            UiEventPublisher uiEventPublisher) {
         this.writerPort = writerPort;
-        this.outboxFactory = outboxFactory;
-        this.uiEventPublisher = uiEventPublisher;
-        this.outboxPort = outboxPort;
+        this.publisher = publisher;
+        this.uiEventFactory = uiEventFactory;
         this.notificationsService = notificationsService;
+        this.uiEventPublisher = uiEventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -60,15 +59,13 @@ public class WriterService {
             writer.setStatus(WriterStatus.OFFLINE);
             NotificationsDto notif = notificationsService.addNotifications(EventType.WRITER_OFFLINE,
                     writer.getWriterId());
-            OutboxMessage outboxMessage = outboxFactory.create(EventType.WRITER_OFFLINE, AggregateType.ui_event,
-                    writer.getWriterId(), new WriterData(writer.getWriterId()));
-            OutboxMessage outboxMessageNotif = outboxFactory.create(
-                    EventType.NOTIFICATION,
-                    AggregateType.ui_event,
-                    writer.getWriterId(), notif);
+            UiEvent uiEventWriter = uiEventFactory.create(EventType.WRITER_OFFLINE,
+                    new WriterData(writer.getWriterId()));
+            UiEvent uiEventNotif = uiEventFactory.create(
+                    EventType.NOTIFICATION, notif);
 
-            outboxPort.persist(outboxMessageNotif);
-            outboxPort.persist(outboxMessage);
+            publisher.publishEvent(uiEventWriter);
+            publisher.publishEvent(uiEventNotif);
         }
     }
 
@@ -79,18 +76,14 @@ public class WriterService {
 
         if (update.shouldPublishOnline()) {
             NotificationsDto notif = notificationsService.addNotifications(EventType.WRITER_ONLINE, event.writerId());
-            OutboxMessage outboxMessage = outboxFactory.create(
+            UiEvent uiEventWriter = uiEventFactory.create(
                     EventType.WRITER_ONLINE,
-                    AggregateType.ui_event,
-                    event.writerId(),
                     new WriterData(event.writerId()));
-            OutboxMessage outboxMessageNotif = outboxFactory.create(
-                    EventType.NOTIFICATION,
-                    AggregateType.ui_event,
-                    event.writerId(), notif);
+            UiEvent uiEventNotif = uiEventFactory.create(
+                    EventType.NOTIFICATION, notif);
 
-            outboxPort.persist(outboxMessageNotif);
-            outboxPort.persist(outboxMessage);
+            publisher.publishEvent(uiEventWriter);
+            publisher.publishEvent(uiEventNotif);
         }
     }
 

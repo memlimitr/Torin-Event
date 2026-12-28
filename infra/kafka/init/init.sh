@@ -307,16 +307,6 @@ kafka-topics \
   --config segment.bytes=1073741824 \
   --config retention.ms=172800000 \
   --bootstrap-server kafka:29092
-  
-kafka-topics \
-  --create \
-  --if-not-exists \
-  --topic outbox.event.ui_event \
-  --partitions 3 \
-  --replication-factor 1 \
-  --config segment.bytes=1073741824 \
-  --config retention.ms=172800000 \
-  --bootstrap-server kafka:29092
 
 kafka-topics \
   --create \

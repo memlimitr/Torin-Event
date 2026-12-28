@@ -9,15 +9,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.context.EmbeddedKafka;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import com.fasterxml.uuid.Generators;
 import com.fasterxml.uuid.impl.TimeBasedEpochGenerator;
+import com.torin.manager.dto.EventType;
 import com.torin.manager.dto.HandlerActualState;
 import com.torin.manager.dto.HandlerDesiredState;
 import com.torin.manager.dto.OperationStatus;
 import com.torin.manager.dto.OperationType;
 import com.torin.manager.dto.WorkerStatus;
 import com.torin.manager.dto.WriterStatus;
+import com.torin.manager.jpa.common.UiEventPublisher;
 import com.torin.manager.jpa.entity.Handler;
 import com.torin.manager.jpa.entity.HandlerRouting;
 import com.torin.manager.jpa.entity.Operation;
@@ -27,15 +30,16 @@ import com.torin.manager.jpa.entity.Writer;
 import com.torin.manager.jpa.repository.HandlerRepository;
 import com.torin.manager.jpa.repository.HandlerRoutingRepository;
 import com.torin.manager.jpa.repository.OperationRepository;
-import com.torin.manager.jpa.repository.OutboxRepository;
 import com.torin.manager.jpa.repository.SessionsRepository;
 import com.torin.manager.jpa.repository.WorkerRepository;
 import com.torin.manager.jpa.repository.WriterRepository;
 
-import jakarta.persistence.EntityManager;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import java.time.Duration;
 import java.util.List;
@@ -48,9 +52,6 @@ public class EventServiceTest extends AbstractKafkaPostgresIT {
 
     @Autowired
     WorkerRepository workerRepository;
-
-    @Autowired
-    OutboxRepository outboxRepository;
 
     @Autowired
     SessionsRepository sessionsRepository;
@@ -67,8 +68,8 @@ public class EventServiceTest extends AbstractKafkaPostgresIT {
     @Autowired
     OperationRepository operationRepository;
 
-    @Autowired
-    EntityManager entityManager;
+    @MockitoBean
+    UiEventPublisher publisher;
 
     TimeBasedEpochGenerator UUIDv7 = Generators.timeBasedEpochGenerator();
 
@@ -82,7 +83,6 @@ public class EventServiceTest extends AbstractKafkaPostgresIT {
         sessionsRepository.deleteAll();
         workerRepository.deleteAll();
         writerRepository.deleteAll();
-        outboxRepository.deleteAll();
         operationRepository.deleteAll();
     }
 
@@ -107,7 +107,7 @@ public class EventServiceTest extends AbstractKafkaPostgresIT {
                 .untilAsserted(() -> {
                     assertThat(workerRepository.findById("worker-1")).isPresent().get().extracting(Worker::getStatus)
                             .isEqualTo(WorkerStatus.ONLINE);
-                    assertThat(outboxRepository.findAll()).hasSize(2);
+                    verify(publisher).publish(argThat(event -> event.type() == EventType.WORKER_ONLINE));
                 });
     }
 
@@ -187,7 +187,13 @@ public class EventServiceTest extends AbstractKafkaPostgresIT {
                     assertThat(handlerRoutingRepository.findById(handler2.getId())).isPresent();
                     assertThat(handlerRoutingRepository.findById(handler.getId())).isEmpty();
 
-                    assertThat(outboxRepository.findAll()).hasSize(4);
+                    verify(publisher, times(4)).publish(any());
+                    verify(publisher, times(1)).publish(argThat(event -> event.type() == EventType.WORKER_ONLINE));
+                    verify(publisher, times(1)).publish(argThat(event -> event.type() == EventType.NOTIFICATION));
+                    verify(publisher, times(1))
+                            .publish(argThat(event -> event.type() == EventType.HANDLER_MULTIPLE_RUNNING));
+                    verify(publisher, times(1))
+                            .publish(argThat(event -> event.type() == EventType.HANDLER_MULTIPLE_STOPPED));
                 });
     }
 
@@ -219,7 +225,9 @@ public class EventServiceTest extends AbstractKafkaPostgresIT {
                 .untilAsserted(() -> {
                     assertThat(writerRepository.findById("writer-1")).isPresent().get().extracting(Writer::getStatus)
                             .isEqualTo(WriterStatus.ONLINE);
-                    assertThat(outboxRepository.findAll()).hasSize(2);
+                    verify(publisher, times(2)).publish(any());
+                    verify(publisher, times(1)).publish(argThat(event -> event.type() == EventType.WRITER_ONLINE));
+                    verify(publisher, times(1)).publish(argThat(event -> event.type() == EventType.NOTIFICATION));
                 });
     }
 
@@ -289,7 +297,7 @@ public class EventServiceTest extends AbstractKafkaPostgresIT {
                     assertThat(operationRepository.findById(operation.getId())).isPresent().get()
                             .extracting(Operation::getStatus).isEqualTo(newStatus);
                     assertThat(handlerResult.getDesiredState()).isEqualTo(HandlerDesiredState.STOPPED);
-                    assertThat(outboxRepository.findAll()).hasSize(1);
+                    verify(publisher, times(1)).publish(argThat(event -> event.type() == EventType.HANDLER_STOPPED));
                 });
     }
 
@@ -358,7 +366,9 @@ public class EventServiceTest extends AbstractKafkaPostgresIT {
                     assertThat(operationResult.getError()).isNotNull();
 
                     assertThat(handlerResult.getDesiredState()).isEqualTo(HandlerDesiredState.RUNNING);
-                    assertThat(outboxRepository.findAll()).hasSize(2);
+                    verify(publisher, times(2)).publish(any());
+                    verify(publisher, times(1)).publish(argThat(event -> event.type() == EventType.HANDLER_FAILED));
+                    verify(publisher, times(1)).publish(argThat(event -> event.type() == EventType.NOTIFICATION));
                 });
     }
 
@@ -407,7 +417,7 @@ public class EventServiceTest extends AbstractKafkaPostgresIT {
                     assertThat(operationResult.getStatus()).isEqualTo(OperationStatus.COMPLETED);
                     assertThat(operationResult.getMessage()).isEqualTo("Authorization success!");
 
-                    assertThat(outboxRepository.findAll()).hasSize(1);
+                    verify(publisher, times(1)).publish(argThat(event -> event.type() == EventType.SESSION_SUCCESS));
                 });
     }
 }

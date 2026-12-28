@@ -25,9 +25,6 @@ data:
   KAFKA_WRITER_EVENTS_TOPIC_NAME: "writer.events"
   KAFKA_WRITER_EVENTS_GROUP: "writer-events-group"
 
-  KAFKA_UI_EVENTS_TOPIC_NAME: "outbox.event.ui_event"
-  KAFKA_UI_EVENTS_GROUP: "outbox.event.ui-v1"
-
   KAFKA_LOGS_EVENTS_TOPIC_NAME: "logs_handlers"
   KAFKA_LOGS_EVENTS_GROUP: "gui-log-handlers"
   KAFKA_LOGS_EVENTS_CONCURRENCY: "6"
