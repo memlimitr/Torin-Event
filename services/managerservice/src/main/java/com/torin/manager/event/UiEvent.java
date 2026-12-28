@@ -7,4 +7,6 @@ import tools.jackson.databind.JsonNode;
 public record UiEvent(
         EventType type,
         JsonNode data
-){}
+) {
+        
+}

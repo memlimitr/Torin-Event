@@ -8,15 +8,16 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.torin.manager.dto.AggregateType;
 import com.torin.manager.dto.EventType;
 import com.torin.manager.dto.HandlerActualState;
 import com.torin.manager.dto.HandlerLease;
 import com.torin.manager.dto.NotificationsDto;
 import com.torin.manager.dto.WorkerStatus;
+import com.torin.manager.event.UiEvent;
 import com.torin.manager.event.WorkerHeartbeatEvent;
 import com.torin.manager.event.WorkerRegisteredEvent;
 import com.torin.manager.event.data.HandlerUpdateStatusData;
@@ -24,11 +25,9 @@ import com.torin.manager.event.data.WorkerData;
 import com.torin.manager.event.data.WorkerLostData;
 import com.torin.manager.jpa.entity.Handler;
 import com.torin.manager.jpa.entity.HandlerRouting;
-import com.torin.manager.jpa.entity.OutboxMessage;
 import com.torin.manager.jpa.entity.Worker;
 import com.torin.manager.jpa.port.HandlerPort;
 import com.torin.manager.jpa.port.HandlerRoutingPort;
-import com.torin.manager.jpa.port.OutboxPort;
 import com.torin.manager.jpa.port.WorkerPort;
 
 @Service
@@ -39,21 +38,22 @@ public class WorkerService {
         private final WorkerPort workerPort;
         private final HandlerRoutingPort handlerRoutingPort;
         private final HandlerPort handlerPort;
-        private final OutboxPort outboxPort;
-        private final OutboxFactory outboxFactory;
+        private final UIEventFactory uiEventFactory;
+        private final ApplicationEventPublisher publisher;
         private final NotificationsService notificationsService;
 
         public WorkerService(
                         WorkerPort workerPort,
                         HandlerRoutingPort routingPort,
-                        HandlerPort handlerPort, OutboxPort outboxPort, OutboxFactory outboxFactory,
-                        NotificationsService notificationsService) {
+                        HandlerPort handlerPort,
+                        NotificationsService notificationsService, UIEventFactory uiEventFactory,
+                        ApplicationEventPublisher publisher) {
                 this.workerPort = workerPort;
                 this.handlerRoutingPort = routingPort;
                 this.handlerPort = handlerPort;
-                this.outboxPort = outboxPort;
-                this.outboxFactory = outboxFactory;
                 this.notificationsService = notificationsService;
+                this.publisher = publisher;
+                this.uiEventFactory = uiEventFactory;
         }
 
         @Transactional(readOnly = true)
@@ -67,19 +67,15 @@ public class WorkerService {
                 if (workerUpd.shouldPublishOnline()) {
                         NotificationsDto notif = notificationsService.addNotifications(EventType.WORKER_ONLINE,
                                         workerUpd.worker().getWorkerId());
-                        OutboxMessage outboxMessage = outboxFactory.create(
+                        UiEvent uiEventWorker = uiEventFactory.create(
                                         EventType.WORKER_ONLINE,
-                                        AggregateType.ui_event,
-                                        workerUpd.worker.getWorkerId(),
                                         new WorkerData(workerUpd.worker.getWorkerId(),
                                                         workerUpd.worker.getHostname()));
-                        OutboxMessage outboxMessageNotif = outboxFactory.create(
+                        UiEvent uiEventNotif = uiEventFactory.create(
                                         EventType.NOTIFICATION,
-                                        AggregateType.ui_event,
-                                        workerUpd.worker.getWorkerId(),
                                         notif);
-                        outboxPort.persist(outboxMessage);
-                        outboxPort.persist(outboxMessageNotif);
+                        publisher.publishEvent(uiEventWorker);
+                        publisher.publishEvent(uiEventNotif);
                 }
         }
 
@@ -102,19 +98,15 @@ public class WorkerService {
                         if (wasOffline) {
                                 NotificationsDto notif = notificationsService.addNotifications(EventType.WORKER_ONLINE,
                                                 heartbeat.workerId());
-                                OutboxMessage outboxMessage = outboxFactory.create(
+                                UiEvent uiEventWorker = uiEventFactory.create(
                                                 EventType.WORKER_ONLINE,
-                                                AggregateType.ui_event,
-                                                worker.getWorkerId(),
                                                 new WorkerData(worker.getWorkerId(),
                                                                 worker.getHostname()));
-                                OutboxMessage outboxMessageNotif = outboxFactory.create(
-                                                EventType.NOTIFICATION,
-                                                AggregateType.ui_event,
-                                                worker.getWorkerId(), notif);
+                                UiEvent uiEventNotif = uiEventFactory.create(
+                                                EventType.NOTIFICATION, notif);
 
-                                outboxPort.persist(outboxMessageNotif);
-                                outboxPort.persist(outboxMessage);
+                                publisher.publishEvent(uiEventNotif);
+                                publisher.publishEvent(uiEventWorker);
                         }
                 }
         }
@@ -138,17 +130,13 @@ public class WorkerService {
                         List<Long> lostedIds = markLost(worker.getWorkerId());
                         NotificationsDto notif = notificationsService.addNotifications(EventType.WORKER_OFFLINE,
                                         worker.getWorkerId());
-                        OutboxMessage outboxMessage = outboxFactory.create(EventType.WORKER_OFFLINE,
-                                        AggregateType.ui_event,
-                                        worker.getWorkerId(),
+                        UiEvent uiEventWorker = uiEventFactory.create(EventType.WORKER_OFFLINE,
                                         new WorkerLostData(worker.getWorkerId(), lostedIds));
-                        OutboxMessage outboxMessageNotif = outboxFactory.create(
-                                        EventType.NOTIFICATION,
-                                        AggregateType.ui_event,
-                                        worker.getWorkerId(), notif);
+                        UiEvent uiEventNotif = uiEventFactory.create(
+                                        EventType.NOTIFICATION, notif);
 
-                        outboxPort.persist(outboxMessageNotif);
-                        outboxPort.persist(outboxMessage);
+                        publisher.publishEvent(uiEventNotif);
+                        publisher.publishEvent(uiEventWorker);
                 }
         }
 
@@ -182,21 +170,17 @@ public class WorkerService {
                 List<Long> updatedIdsStopped = handlerPort.updateStatesToStopped(removed);
 
                 if (!updatedIdsRunning.isEmpty()) {
-                        OutboxMessage outboxMessage = outboxFactory
+                        UiEvent uiEvent = uiEventFactory
                                         .create(EventType.HANDLER_MULTIPLE_RUNNING,
-                                                        AggregateType.ui_event,
-                                                        worker.getWorkerId(),
                                                         new HandlerUpdateStatusData(worker.getWorkerId(),
                                                                         updatedIdsRunning));
-                        outboxPort.persist(outboxMessage);
+                        publisher.publishEvent(uiEvent);
                 }
 
                 if (!updatedIdsStopped.isEmpty()) {
-                        OutboxMessage outboxMessage = outboxFactory.create(EventType.HANDLER_MULTIPLE_STOPPED,
-                                        AggregateType.ui_event,
-                                        worker.getWorkerId(),
+                        UiEvent uiEvent = uiEventFactory.create(EventType.HANDLER_MULTIPLE_STOPPED,
                                         new HandlerUpdateStatusData(worker.getWorkerId(), updatedIdsStopped));
-                        outboxPort.persist(outboxMessage);
+                        publisher.publishEvent(uiEvent);
                 }
         }
 

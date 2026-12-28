@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ import com.torin.manager.dto.HandlerDesiredState;
 import com.torin.manager.dto.OperationSessionDTO;
 import com.torin.manager.dto.OperationStatus;
 import com.torin.manager.dto.OperationType;
+import com.torin.manager.event.UiEvent;
 import com.torin.manager.event.data.HandlerData;
 import com.torin.manager.event.data.SessionData;
 import com.torin.manager.jpa.entity.Handler;
@@ -39,15 +41,19 @@ public class OperationService {
         private final OutboxPort outboxPort;
         private final OutboxFactory outboxFactory;
         private final JsonMapper jsonMapper;
+        private final UIEventFactory uiEventFactory;
+        private final ApplicationEventPublisher publisher;
 
         public OperationService(OperationPort operationPort, HandlerPort handlerPort,
                         OutboxFactory outboxFactory, OutboxPort outboxPort,
-                        JsonMapper jsonMapper) {
+                        JsonMapper jsonMapper, UIEventFactory uiEventFactory, ApplicationEventPublisher publisher) {
                 this.operationPort = operationPort;
                 this.handlerPort = handlerPort;
                 this.outboxFactory = outboxFactory;
                 this.outboxPort = outboxPort;
                 this.jsonMapper = jsonMapper;
+                this.uiEventFactory = uiEventFactory;
+                this.publisher = publisher;
         }
 
         @Transactional
@@ -95,13 +101,12 @@ public class OperationService {
                 if (handlerOp.isPresent()) {
                         Handler handler = handlerOp.get();
                         handler.setActualState(HandlerActualState.LOST);
-                        OutboxMessage outboxMessage = outboxFactory.create(EventType.HANDLER_LOST,
-                                        AggregateType.ui_event, operation.getWorkerId(),
+                        UiEvent uiEvent = uiEventFactory.create(EventType.HANDLER_LOST,
                                         new HandlerData(handler.getId(),
                                                         operation.getId(),
                                                         operation.getWorkerId(),
                                                         null));
-                        outboxPort.persist(outboxMessage);
+                        publisher.publishEvent(uiEvent);
                 }
         }
 
@@ -130,10 +135,9 @@ public class OperationService {
 
                 operation.setError("Operation timeout: handler routing not found");
 
-                OutboxMessage outboxMessage = outboxFactory.create(EventType.HANDLER_LOST,
-                                AggregateType.ui_event, operation.getWorkerId(),
+                UiEvent uiEvent = uiEventFactory.create(EventType.HANDLER_LOST,
                                 new HandlerData(handler.getId(), operation.getId(), operation.getWorkerId(), null));
-                outboxPort.persist(outboxMessage);
+                publisher.publishEvent(uiEvent);
         }
 
         private void handleTimeoutWithRouting(Operation operation, Handler handler, HandlerRouting routing) {
@@ -161,14 +165,13 @@ public class OperationService {
                                         routing.getWorker().getWorkerId(),
                                         command);
 
-                        OutboxMessage uiEvent = outboxFactory.create(EventType.HANDLER_STOPPING, AggregateType.ui_event,
-                                        routing.getWorker().getWorkerId(),
+                        UiEvent uiEvent = uiEventFactory.create(EventType.HANDLER_STOPPING,
                                         new HandlerData(handler.getId(), operation.getId(),
                                                         routing.getWorker().getWorkerId(),
                                                         null));
 
                         outboxPort.persist(outbox);
-                        outboxPort.persist(uiEvent);
+                        publisher.publishEvent(uiEvent);
                 } else if (operation.getType() == OperationType.STOP_HANDLER) {
                         handler.setDesiredState(HandlerDesiredState.RUNNING);
 
@@ -186,14 +189,13 @@ public class OperationService {
                                         routing.getWorker().getWorkerId(),
                                         command);
 
-                        OutboxMessage uiEvent = outboxFactory.create(EventType.HANDLER_STARTING, AggregateType.ui_event,
-                                        routing.getWorker().getWorkerId(),
+                        UiEvent uiEvent = uiEventFactory.create(EventType.HANDLER_STARTING,
                                         new HandlerData(handler.getId(), operation.getId(),
                                                         routing.getWorker().getWorkerId(),
                                                         null));
 
                         outboxPort.persist(outbox);
-                        outboxPort.persist(uiEvent);
+                        publisher.publishEvent(uiEvent);
                 }
         }
 
@@ -216,12 +218,11 @@ public class OperationService {
                                 operation.getWorkerId(),
                                 command);
 
-                OutboxMessage uiEvent = outboxFactory.create(EventType.SESSION_CANCELLING, AggregateType.ui_event,
-                                operation.getWorkerId(),
+                UiEvent uiEvent = uiEventFactory.create(EventType.SESSION_CANCELLING,
                                 new SessionData(operation.getId(), operation.getStage(), null));
 
                 outboxPort.persist(outbox);
-                outboxPort.persist(uiEvent);
+                publisher.publishEvent(uiEvent);
         }
 
         private OperationSessionDTO toOperationSessionDTO(Operation operation) {
